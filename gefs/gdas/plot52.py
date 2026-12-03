@@ -50,9 +50,13 @@ while (tag < end):
   #domain = 1
   #x = nh()
   #proj = ccrs.NorthPolarStereo(central_longitude = x.central_longitude)
-  domain = 2
-  x = sh()
+  #domain = 2
+  #x = sh()
+  #proj = ccrs.SouthPolarStereo(central_longitude = x.central_longitude)
+  domain = 8
+  x = ross()
   proj = ccrs.SouthPolarStereo(central_longitude = x.central_longitude)
+
 
   #--------------------------------------------------
   ax  = plt.axes(projection = proj)
@@ -78,7 +82,7 @@ while (tag < end):
       title = sys.argv[4]
   except:
       title = "Sea ice concentration"
-  cb.set_label(title, fontsize=12)
+  cb.set_label('week of ' +tag.strftime("%Y%m%d")+' fcst from '+title, fontsize=12)
   
   plt.savefig("icec."+f"{domain:d}_"+tag.strftime("%Y%m%d")+".png")
   plt.close()
