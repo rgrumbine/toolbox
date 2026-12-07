@@ -17,7 +17,6 @@ Robert Grumbine
 import sys
 import os
 from math import sin, cos, pi
-import copy
 import datetime
 import time
 
@@ -29,11 +28,13 @@ import joblib
 from epoch import climate_v16_2007
 #--------------------------------------------------------------
 def ice_bounds(x):
+    ''' apply ice bounds to array x '''
     #debug: print("ice bounds x shape",x.shape)
     x[x < 0.15] = 0
     x[x > 1.0 ] = 1
 
 def score(x):
+    ''' compute grid-based bias and total squared error '''
     y = x
     bias = y.sum()
     y *= y
@@ -42,7 +43,7 @@ def score(x):
 
 #--------------------------------------------------------------
 
-tstart = time.time()
+tstart = time.perf_counter()
 
 dt      = datetime.timedelta(1)
 nx      = 1536
@@ -59,18 +60,23 @@ start = atm.x[0].epoch
 #--------------------------------------------------------------------------------
 # read in the unet model
 print("About to try to load the joblib", flush=True)
-if (os.path.exists(sys.argv[1])):
+if (len(sys.argv) > 1 and os.path.exists(sys.argv[1])):
     try:
         unet = joblib.load(sys.argv[1])
-        tmp = time.time()
+        tmp = time.perf_counter()
         print('time after loading joblib ', tmp-tstart, flush=True)
-    except:
-        print("failed to load the unet model, aborting", flush=True)
+    except Exception as e:
+        print(f"failed to load the unet model because {e}, aborting", flush=True)
         sys.exit(1)
 else:
   print("could not find the unet model, aborting", flush=True)
   sys.exit(1)
 
+if 0 <= (nvar := int(sys.argv[2])) < nlayer:
+    print('ok nvar = ',nvar)
+else:
+    print('nvar out of bounds ',nvar)
+    sys.exit(2)
 
 dtype  = np.float32
 Xavg   = np.zeros((ny, nx, nlayer), dtype=np.float32)
@@ -78,7 +84,8 @@ Xdata  = np.zeros((1, ny, nx, nlayer), dtype=np.float32)
 
 try:
     tag = datetime.datetime(int(sys.argv[3]), int(sys.argv[4]), int(sys.argv[5]))
-except:
+except Exception as e:
+    print(f"exception {e}. running for today")
     tag = datetime.datetime.today()
 tag -= 6*dt
 #tag   = datetime.datetime(2026,10,30)
@@ -87,7 +94,7 @@ tag -= 6*dt
 for i,item in enumerate(atm.x):
   Xavg[:,:,i] = item.climo(tag)
 
-tmp = time.time()
+tmp = time.perf_counter()
 print('time after computing climatology ', tmp-tstart, flush=True)
 
 # this will be the GDAS file
@@ -123,7 +130,7 @@ for jjj in range(0,nlayer):
 
 
 # hard-wired scaling:
-scale =  [1, 36, 25, 
+scale =  [1, 36, 25,
         5000,  750, 500, 380, 330, 1, 1, 1, 1, 1, 1]
 for l in range(0,nlayer):
     Xdata[0,:,:,l] /= scale[l]
@@ -136,10 +143,9 @@ for l in range(0,nlayer):
 Xpred = unet.predict(Xdata)
 #debug: print("Xpred shape:",Xpred.shape, flush=True)
 
-tmp = time.time()
+tmp = time.perf_counter()
 print('time after making forecast ', tmp-tstart, flush=True)
 
-nvar = int(sys.argv[2])
 # unscale
 for i in range(0, nlead):
   Xpred[0,:,:,i] *= scale[nvar]
@@ -161,7 +167,7 @@ flx.close()
 
 for week in range(1, nlead+1):
   tagp = tag + week*dt*7
-  
+
   # write out to netcdf
   out = nc.Dataset("fcst_"+tagp.strftime("%Y%m%d")+".nc", "w")
   out.createDimension('ny',ny)

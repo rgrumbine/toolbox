@@ -39,7 +39,7 @@ mm=`echo $tag | cut -c5-6`
 dd=`echo $tag | cut -c7-8`
 
 # need this for links to climate, thinned directories, and the model
-time python3 v16fcst.py icev16_6.joblib 0  $yy $mm $dd
+time python3 v16.fcst.py icev16_6.joblib 0  $yy $mm $dd
 mkdir -p ~/noscrub/gefs.sample/fcst.$tag
 mv fcst_*.nc ~/noscrub/gefs.sample/fcst.$tag
 

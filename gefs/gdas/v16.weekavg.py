@@ -24,7 +24,7 @@ nx = 1536
 ny =  768
 nlayer  = 21
 
-Xdata = np.zeros((1, ny, nx, nlayer), dtype=np.float32)
+Xdata = np.zeros((ny, nx, nlayer), dtype=np.float32)
 Xavg  = np.zeros((ny, nx, nlayer), dtype=np.float32)
 lats  = np.zeros((ny), dtype=np.float32)
 lons  = np.zeros((nx), dtype=np.float32)
@@ -51,38 +51,37 @@ while(tag <= end ):
 
   for count in range(0,7):
     print(tag.strftime("%Y%m%d"))
-    
-    prs = nc.Dataset('prs.'+tag.strftime("%Y%m%d")+'.nc')
-    Xdata[0,:,:,14] = prs.variables['PRMSL_meansealevel'][0,:,:]
-    Xdata[0,:,:,15] = prs.variables['HGT_1mb'][0,:,:]
-    Xdata[0,:,:,16] = prs.variables['HGT_10mb'][0,:,:]
-    Xdata[0,:,:,17] = prs.variables['HGT_200mb'][0,:,:]
-    Xdata[0,:,:,18] = prs.variables['HGT_500mb'][0,:,:]
-    Xdata[0,:,:,19] = prs.variables['HGT_700mb'][0,:,:]
-    Xdata[0,:,:,20] = prs.variables['HGT_850mb'][0,:,:]
-    prs.close()
-  
-    flx = nc.Dataset('flx.'+tag.strftime("%Y%m%d")+'.nc')
-    Xdata[0,:,:,0] = flx.variables['ICETK_surface'][0,:,:]
-    Xdata[0,:,:,1] = flx.variables['ICEC_surface'][0,:,:]
-    print("icec input ",Xdata[0,:,:,1].max(), Xdata[0,:,:,1].min() )
-    #v16 doesn't have: Xdata[0,:,:,2] = flx.variables['FDNSSTMP_surface'][0,:,:]
-    Xdata[0,:,:,3] = flx.variables['USWRF_surface'][0,:,:]
-    Xdata[0,:,:,4] = flx.variables['TMP_surface'][0,:,:]
-    Xdata[0,:,:,6] = flx.variables['TMP_2maboveground'][0,:,:]
-    Xdata[0,:,:,7] = flx.variables['SPFH_2maboveground'][0,:,:]
-    Xdata[0,:,:,8] = flx.variables['UGRD_10maboveground'][0,:,:]
-    Xdata[0,:,:,9] = flx.variables['VGRD_10maboveground'][0,:,:]
-    Xdata[0,:,:,10] = flx.variables['SHTFL_surface'][0,:,:]
-    Xdata[0,:,:,11] = flx.variables['LHTFL_surface'][0,:,:]
-    Xdata[0,:,:,12] = flx.variables['PWAT_entireatmosphere_consideredasasinglelayer_'][0,:,:]
-    Xdata[0,:,:,13] = flx.variables['LAND_surface'][0,:,:]
 
-    #Xdata[0,:,:,5] = flx.variables['LANDFRC_surface'][0,:,:]
+    prs = nc.Dataset('prs.'+tag.strftime("%Y%m%d")+'.nc')
+    Xdata[:,:,14] = prs.variables['PRMSL_meansealevel'][0,:,:]
+    Xdata[:,:,15] = prs.variables['HGT_1mb'][0,:,:]
+    Xdata[:,:,16] = prs.variables['HGT_10mb'][0,:,:]
+    Xdata[:,:,17] = prs.variables['HGT_200mb'][0,:,:]
+    Xdata[:,:,18] = prs.variables['HGT_500mb'][0,:,:]
+    Xdata[:,:,19] = prs.variables['HGT_700mb'][0,:,:]
+    Xdata[:,:,20] = prs.variables['HGT_850mb'][0,:,:]
+    prs.close()
+
+    flx = nc.Dataset('flx.'+tag.strftime("%Y%m%d")+'.nc')
+    Xdata[:,:,0] = flx.variables['ICETK_surface'][0,:,:]
+    Xdata[:,:,1] = flx.variables['ICEC_surface'][0,:,:]
+    print("icec input ",Xdata[:,:,1].max(), Xdata[:,:,1].min() )
+    #v16 doesn't have: Xdata[:,:,2] = flx.variables['FDNSSTMP_surface'][0,:,:]
+    Xdata[:,:,3] = flx.variables['USWRF_surface'][0,:,:]
+    Xdata[:,:,4] = flx.variables['TMP_surface'][0,:,:]
+    Xdata[:,:,6] = flx.variables['TMP_2maboveground'][0,:,:]
+    Xdata[:,:,7] = flx.variables['SPFH_2maboveground'][0,:,:]
+    Xdata[:,:,8] = flx.variables['UGRD_10maboveground'][0,:,:]
+    Xdata[:,:,9] = flx.variables['VGRD_10maboveground'][0,:,:]
+    Xdata[:,:,10] = flx.variables['SHTFL_surface'][0,:,:]
+    Xdata[:,:,11] = flx.variables['LHTFL_surface'][0,:,:]
+    Xdata[:,:,12] = flx.variables['PWAT_entireatmosphere_consideredasasinglelayer_'][0,:,:]
+    Xdata[:,:,13] = flx.variables['LAND_surface'][0,:,:]
+
+    #Xdata[:,:,5] = flx.variables['LANDFRC_surface'][0,:,:]
     flx.close()
 
-    Xavg += Xdata[0]
-    count += 1
+    Xavg += Xdata
     tag += dt
 
   Xavg /= 7.
